@@ -1,0 +1,99 @@
+---
+import Star from './Star.astro';
+import { NAV, PROFILE, type NavKey } from '../data/site';
+import { href } from '../lib/url';
+
+interface Props {
+  current?: NavKey;
+}
+const { current = null } = Astro.props;
+
+const links = NAV.map((item) => ({
+  ...item,
+  url: item.href.startsWith('#') ? href('') + item.href : href(item.href),
+}));
+---
+
+<header class="head" data-head>
+  <div class="head-in">
+    <a class="brand" href={href('')} aria-label={`${PROFILE.name}, home`}>
+      <Star />
+      <span>{PROFILE.name}</span>
+    </a>
+
+    <nav class="nav" aria-label="Primary">
+      {
+        links.map((item) => (
+          <a
+            class="nav-link"
+            href={item.url}
+            aria-current={current === item.key ? 'page' : undefined}
+          >
+            <span class="n" aria-hidden="true">{item.n}</span>
+            <span class="roll">
+              <span>{item.label}</span>
+              <span aria-hidden="true">{item.label}</span>
+            </span>
+          </a>
+        ))
+      }
+    </nav>
+
+    <div class="head-actions">
+      <button
+        class="sound-toggle"
+        type="button"
+        data-sound-toggle
+        aria-pressed="false"
+      >
+        <span class="sound-dot" aria-hidden="true"></span>
+        <span class="sr-only">Sound effects: </span><span data-sound-label>Sound off</span>
+      </button>
+      <a class="head-mail" href={`mailto:${PROFILE.email}`}>
+        <span class="roll">
+          <span>Email</span>
+          <span aria-hidden="true">Email</span>
+        </span>
+        <svg width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+          <path d="M2.5 9.5 9.5 2.5M4 2.5h5.5V8" stroke="currentColor" stroke-width="1.5" />
+        </svg>
+      </a>
+      <button
+        class="menu-btn"
+        type="button"
+        data-menu-toggle
+        aria-expanded="false"
+        aria-controls="site-menu"
+      >
+        <span data-menu-label>Menu</span>
+        <span class="menu-ico" aria-hidden="true"></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="menu" id="site-menu" data-menu hidden>
+  <nav aria-label="Mobile">
+    <ul class="menu-list">
+      {
+        links.map((item) => (
+          <li class="menu-item">
+            <a
+              class="menu-link"
+              href={item.url}
+              data-menu-link
+              aria-current={current === item.key ? 'page' : undefined}
+            >
+              <span class="n" aria-hidden="true">{item.n}</span>
+              {item.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+  <div class="menu-foot mono">
+    <a href={`mailto:${PROFILE.email}`}>{PROFILE.email}</a>
+    <a href={PROFILE.github} target="_blank" rel="noopener">GitHub ↗</a>
+  </div>
+</div>

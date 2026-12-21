@@ -1,0 +1,88 @@
+---
+// One shared video dialog for every "play" trigger on the page.
+// Triggers carry: data-video-src, data-video-title, data-video-meta, data-video-poster,
+// data-video-orientation ("landscape" | "portrait").
+---
+
+<dialog class="vdlg" data-video-dialog aria-labelledby="vd-title">
+  <div class="vdlg-in">
+    <div class="vdlg-bar">
+      <div class="vdlg-bar-t">
+        <h2 id="vd-title" data-vd-title>Film</h2>
+        <span class="mono" data-vd-meta></span>
+      </div>
+      <button class="vdlg-close" type="button" data-vd-close aria-label="Close player">
+        <svg viewBox="0 0 14 14" fill="none" aria-hidden="true">
+          <path d="M2 2l10 10M12 2 2 12" stroke="currentColor" stroke-width="1.6" />
+        </svg>
+      </button>
+    </div>
+    <div class="vdlg-media">
+      <video data-vd-video controls playsinline preload="none"></video>
+    </div>
+  </div>
+</dialog>
+
+<script>
+  import { lockScroll } from '../scripts/core';
+
+  const dlg = document.querySelector<HTMLDialogElement>('[data-video-dialog]');
+  if (dlg) {
+    const video = dlg.querySelector<HTMLVideoElement>('[data-vd-video]')!;
+    const title = dlg.querySelector<HTMLElement>('[data-vd-title]')!;
+    const meta = dlg.querySelector<HTMLElement>('[data-vd-meta]')!;
+    const closeBtn = dlg.querySelector<HTMLButtonElement>('[data-vd-close]')!;
+    const nativeDialog =
+      typeof dlg.showModal === 'function' && typeof dlg.close === 'function';
+    let lastTrigger: HTMLElement | null = null;
+
+    const finishClose = (): void => {
+      video.pause();
+      video.removeAttribute('src');
+      video.load();
+      lockScroll(false);
+      lastTrigger?.focus({ preventScroll: true });
+    };
+
+    const close = (): void => {
+      if (!dlg.hasAttribute('open')) return;
+      if (nativeDialog) {
+        dlg.close(); // fires 'close', which runs finishClose
+      } else {
+        dlg.removeAttribute('open');
+        finishClose();
+      }
+    };
+
+    document.querySelectorAll<HTMLElement>('[data-video-src]').forEach((trigger) => {
+      trigger.addEventListener('click', () => {
+        lastTrigger = trigger;
+        title.textContent = trigger.dataset.videoTitle ?? 'Film';
+        meta.textContent = trigger.dataset.videoMeta ?? '';
+        dlg.classList.toggle('is-vertical', trigger.dataset.videoOrientation === 'portrait');
+        if (trigger.dataset.videoPoster) video.poster = trigger.dataset.videoPoster;
+        else video.removeAttribute('poster');
+        video.src = trigger.dataset.videoSrc ?? '';
+        if (nativeDialog) {
+          dlg.showModal();
+        } else {
+          // Non-modal fallback: focus the close button so Escape reaches the dialog.
+          dlg.setAttribute('open', '');
+          closeBtn.focus({ preventScroll: true });
+        }
+        lockScroll(true);
+        const p = video.play();
+        if (p && typeof p.catch === 'function') p.catch(() => {});
+      });
+    });
+
+    closeBtn.addEventListener('click', close);
+    dlg.addEventListener('click', (e) => {
+      if (e.target === dlg) close();
+    });
+    dlg.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') close();
+    });
+    dlg.addEventListener('close', finishClose);
+  }
+</script>

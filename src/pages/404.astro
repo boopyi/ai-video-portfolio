@@ -1,0 +1,55 @@
+---
+import Base from '../layouts/Base.astro';
+import fallback from '../data/ascii-fallback.json';
+import { NOT_FOUND, PROFILE } from '../data/site';
+import { href } from '../lib/url';
+
+const title = `Page off set, ${PROFILE.name}`;
+const arrowUpRight = 'M2.5 9.5 9.5 2.5M4 2.5h5.5V8';
+const lead = NOT_FOUND.title.replace(` ${NOT_FOUND.titleEm}`, '');
+---
+
+<Base title={title} description={NOT_FOUND.body} noindex footerAscii="static">
+  <section class="nf" aria-labelledby="nf-title">
+    <div class="nf-grid wrap">
+      <div class="nf-copy">
+        <p class="nf-kicker mono"><span class="nf-dot" aria-hidden="true"></span>{NOT_FOUND.kicker}</p>
+        <h1 class="nf-title display" id="nf-title">
+          {lead} <span class="nf-em">{NOT_FOUND.titleEm}</span>
+        </h1>
+        <p class="nf-body">{NOT_FOUND.body}</p>
+        <div class="nf-actions">
+          <a class="btn" href={href('')}>
+            <span>Back to the opening shot</span>
+            <span class="btn-ico" aria-hidden="true">
+              <svg viewBox="0 0 12 12" fill="none">
+                <path d={arrowUpRight} stroke="currentColor" stroke-width="1.6" />
+              </svg>
+            </span>
+          </a>
+          <a class="btn btn--ghost" href={href('archive/')}>
+            <span>Wander the archive</span>
+          </a>
+        </div>
+        <p class="nf-note mono">
+          <span class="for-fine">{NOT_FOUND.note}</span>
+          <span class="for-coarse">ASCII 404 / drag a finger through the glyphs to scatter them.</span>
+        </p>
+      </div>
+
+      <div class="nf-ascii" data-ascii data-variant="signal" data-mode="scatter" data-text="404" data-density="8.4" data-mobile-cols="46">
+        <canvas class="ascii-canvas" data-ascii-canvas aria-hidden="true"></canvas>
+        <pre class="ascii-static nf-ascii-static" aria-hidden="true">{fallback.notFound}</pre>
+        <div class="nf-ascii-meta mono" aria-hidden="true">
+          <span>ASCII / 404</span>
+          <span>Signal lost</span>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { initAsciiAll } from '../scripts/ascii';
+  initAsciiAll(document.querySelector('.nf') ?? document);
+</script>

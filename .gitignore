@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.astro/
+.shots/
+.preview/
+.jury/
+.qa/
+.candidates/
+_ref/
+repo/
+DESIGN.md
+*.log
+.DS_Store
+scripts/.og.tmp.html

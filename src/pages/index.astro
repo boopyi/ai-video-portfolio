@@ -1,0 +1,639 @@
+---
+import { Image, getImage } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Hero from '../components/Hero.astro';
+import VideoDialog from '../components/VideoDialog.astro';
+import Star from '../components/Star.astro';
+import {
+  MANIFESTO,
+  FILMS,
+  EXPERIMENTS,
+  ABOUT,
+  CONTACT,
+  SHEET,
+  PROFILE,
+} from '../data/site';
+import { ARCHIVE, CATEGORIES, archiveByFile } from '../data/archive';
+import { asset, href } from '../lib/url';
+
+const playIcon = 'M5 3.5v17l15-8.5L5 3.5Z';
+const arrowUpRight = 'M2.5 9.5 9.5 2.5M4 2.5h5.5V8';
+const arrowRight = 'M1.5 6h9M6.5 2l4 4-4 4';
+const totalSec = 59;
+
+const catLabel = (id: string): string => CATEGORIES.find((c) => c.id === id)?.label ?? id;
+
+// Organic print rotations and vertical stagger for the slowly scrolling contact sheet.
+const SHEET_ROTS = [-3.2, 2.4, -1.8, 3.0, -2.5, 1.9, -2.8, 2.2];
+const SHEET_OFFSETS = [-16, 18, -8, 22, -20, 12, -12, 16];
+
+const sheetItems = await Promise.all(
+  ARCHIVE.map(async (item, i) => {
+    const lb = await getImage({
+      src: item.image,
+      width: Math.min(1100, item.image.width),
+      format: 'webp',
+      quality: 82,
+    });
+    const lbPair = item.pairImage
+      ? await getImage({
+          src: item.pairImage,
+          width: Math.min(1100, item.pairImage.width),
+          format: 'webp',
+          quality: 82,
+        })
+      : null;
+    return {
+      item,
+      idx: i,
+      r: SHEET_ROTS[i % SHEET_ROTS.length],
+      oy: SHEET_OFFSETS[i % SHEET_OFFSETS.length],
+      lbSrc: lb.src,
+      lbPairSrc: lbPair?.src ?? '',
+    };
+  }),
+);
+---
+
+<Base loader>
+  <Hero />
+
+  <!-- ============================================================ Manifesto -->
+  <section class="manifesto dark" aria-labelledby="mf-title">
+    <div class="wrap">
+      <div class="mf-top">
+        <p class="mf-side mono" data-reveal>01 / Manifesto</p>
+        <h2 class="mf-h display" id="mf-title" data-lines>
+          {
+            MANIFESTO.headline.map((line, i) => (
+              <span class="ln">
+                <span class="ln-in">
+                  {i === MANIFESTO.headline.length - 1 ? <span class="spark-text">{line}</span> : line}
+                </span>
+              </span>
+            ))
+          }
+        </h2>
+        <div class="mf-copy">
+          {
+            MANIFESTO.paragraphs.map((p, i) => (
+              <p data-reveal data-reveal-delay={i === 0 ? '0' : '0.08'}>{p}</p>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+
+    <div class="ticker" aria-hidden="true">
+      <div class="ticker-track">
+        {
+          [0, 1].map((seq) => (
+            <div class="ticker-seq">
+              {MANIFESTO.ticker.map((tool) => (
+                <>
+                  <span class="ticker-item">{tool}</span>
+                  <Star class="ticker-star" />
+                </>
+              ))}
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- ================================================================ Films -->
+  <section class="films" id="work" aria-labelledby="films-title">
+    <div class="wrap">
+      <header class="sec-head" data-reveal>
+        <p class="sec-num mono">02 / Films</p>
+        <h2 class="sec-title display" id="films-title">Selected films</h2>
+        <p class="sec-side mono">
+          <span>02 films / {totalSec} sec</span>
+          <span class="sec-hint for-fine">Hover a frame to preview</span>
+        </p>
+      </header>
+    </div>
+
+    {
+      FILMS.map((film) =>
+        film.vertical ? (
+          <article class="film-feature dark" data-reveal>
+            <div class="wrap film-feature-in">
+              <div class="film-feature-bar mono">
+                <span class="film-feature-idx">{film.index} / {film.type}</span>
+                <span>{film.aspect} / {film.runtime}</span>
+                <span class="film-feature-src">{film.sourceNote ?? 'Generated end to end'}</span>
+              </div>
+
+              <div class="film film--tall">
+                <div class="film-info">
+                  <div class="film-head">
+                    <span class="film-ghost display" aria-hidden="true">{film.index}</span>
+                    <h3 class="film-title display">{film.title}</h3>
+                    <p class="film-logline">{film.logline}</p>
+                  </div>
+                  <p class="film-blurb">{film.cardBlurb}</p>
+
+                  <ol class="film-beats" aria-label="Shot breakdown">
+                    {film.beats.map((beat) => (
+                      <li class="film-beat">
+                        <span class="film-beat-t mono">{beat.time}</span>
+                        <span class="film-beat-name">{beat.title}</span>
+                        <span class="film-beat-desc">{beat.text}</span>
+                      </li>
+                    ))}
+                  </ol>
+
+                  <div class="film-actions">
+                    <a class="btn" href={href(`work/${film.slug}/`)}>
+                      <span>Read the case</span>
+                      <span class="btn-ico" aria-hidden="true">
+                        <svg viewBox="0 0 12 12" fill="none">
+                          <path d={arrowUpRight} stroke="currentColor" stroke-width="1.6" />
+                        </svg>
+                      </span>
+                    </a>
+                    <button
+                      class="link-btn link-btn--dark"
+                      type="button"
+                      data-video-src={asset(film.video)}
+                      data-video-title={film.title}
+                      data-video-meta={`${film.runtime} / ${film.aspect} / ${film.type}`}
+                      data-video-poster={film.poster.src}
+                      data-video-orientation="portrait"
+                    >
+                      Play film
+                    </button>
+                  </div>
+                </div>
+
+                <div class="film-media">
+                  <button
+                    class="media-btn media-btn--tall media-btn--stage"
+                    type="button"
+                    data-preview-trigger
+                    data-video-src={asset(film.video)}
+                    data-video-title={film.title}
+                    data-video-meta={`${film.runtime} / ${film.aspect} / ${film.type}`}
+                    data-video-poster={film.poster.src}
+                    data-video-orientation="portrait"
+                  >
+                    <span class="sr-only">Play </span>
+                    <Image
+                      src={film.poster}
+                      alt={film.posterAlt}
+                      widths={[360, 540, 800, 1072]}
+                      sizes="(min-width: 1024px) 30vw, (min-width: 761px) 50vw, 100vw"
+                      format="webp"
+                      quality={80}
+                      loading="lazy"
+                    />
+                    <video
+                      class="media-preview"
+                      muted
+                      loop
+                      playsinline
+                      preload="none"
+                      aria-hidden="true"
+                      data-preview-src={asset(film.video)}
+                    ></video>
+                    <span class="media-tag">{film.index} / {film.runtime}</span>
+                    <span class="media-live mono" aria-hidden="true">
+                      <span class="media-live-dot"></span>Preview
+                    </span>
+                    <span class="play-disc" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" fill="currentColor">
+                        <path d={playIcon} />
+                      </svg>
+                    </span>
+                  </button>
+                </div>
+
+                {film.companionStills && (
+                  <div class="film-stills">
+                    <p class="film-stills-k mono">Companion stills</p>
+                    <div class="film-prints">
+                      {film.companionStills.map((still, idx) => {
+                        const item = archiveByFile(still.file);
+                        return (
+                          <figure class={`film-print film-print--${idx === 0 ? 'a' : 'b'}`} data-film-print>
+                            <a class="film-print-card" href={href(`work/${film.slug}/`)}>
+                              <span class="still">
+                                <Image
+                                  src={item.image}
+                                  alt={item.alt}
+                                  widths={[320, 520, 768]}
+                                  sizes="(min-width: 1024px) 22vw, 48vw"
+                                  format="webp"
+                                  quality={76}
+                                  loading="lazy"
+                                />
+                              </span>
+                              <span class="film-print-cap mono">
+                                <span>{still.caption.replace(/^Companion still:\s*/i, '')}</span>
+                                <span aria-hidden="true">↗</span>
+                              </span>
+                            </a>
+                          </figure>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          </article>
+        ) : (
+          <div class="wrap">
+            <article class="film film--wide" data-reveal>
+              <div class="film-slate mono">
+                <span class="film-slate-idx">{film.index} / {film.type}</span>
+                <span>{film.aspect} / {film.runtime}</span>
+                <span>Stereo audio</span>
+              </div>
+
+              <div class="film-media">
+                <button
+                  class="media-btn media-btn--wide"
+                  type="button"
+                  data-preview-trigger
+                  data-video-src={asset(film.video)}
+                  data-video-title={film.title}
+                  data-video-meta={`${film.runtime} / ${film.aspect} / ${film.type}`}
+                  data-video-poster={film.poster.src}
+                  data-video-orientation="landscape"
+                >
+                  <span class="sr-only">Play </span>
+                  <Image
+                    src={film.poster}
+                    alt={film.posterAlt}
+                    widths={[480, 800, 1100, 1280]}
+                    sizes="(min-width: 1024px) 62vw, 100vw"
+                    format="webp"
+                    quality={80}
+                    loading="lazy"
+                  />
+                  <video
+                    class="media-preview"
+                    muted
+                    loop
+                    playsinline
+                    preload="none"
+                    aria-hidden="true"
+                    data-preview-src={asset(film.video)}
+                  ></video>
+                  <span class="media-tag">{film.index} / {film.runtime}</span>
+                  <span class="media-live mono" aria-hidden="true">
+                    <span class="media-live-dot"></span>Preview
+                  </span>
+                  <span class="play-disc" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                      <path d={playIcon} />
+                    </svg>
+                  </span>
+                </button>
+              </div>
+
+              <div class="film-info">
+                <div class="film-head">
+                  <span class="film-ghost film-ghost--light display" aria-hidden="true">{film.index}</span>
+                  <h3 class="film-title display">{film.title}</h3>
+                  <p class="film-logline">{film.logline}</p>
+                </div>
+                <p class="film-blurb">{film.cardBlurb}</p>
+                <div class="film-actions">
+                  <a class="btn" href={href(`work/${film.slug}/`)}>
+                    <span>Read the case</span>
+                    <span class="btn-ico" aria-hidden="true">
+                      <svg viewBox="0 0 12 12" fill="none">
+                        <path d={arrowUpRight} stroke="currentColor" stroke-width="1.6" />
+                      </svg>
+                    </span>
+                  </a>
+                  <button
+                    class="link-btn"
+                    type="button"
+                    data-video-src={asset(film.video)}
+                    data-video-title={film.title}
+                    data-video-meta={`${film.runtime} / ${film.aspect} / ${film.type}`}
+                    data-video-poster={film.poster.src}
+                    data-video-orientation="landscape"
+                  >
+                    Play film
+                  </button>
+                </div>
+                {film.companionFilm && (
+                  <button
+                    class="film-companion"
+                    type="button"
+                    data-preview-trigger
+                    data-video-src={asset(film.companionFilm.video)}
+                    data-video-title={film.companionFilm.title}
+                    data-video-meta={`${film.companionFilm.runtime} / ${film.companionFilm.aspect} / ${film.companionFilm.label}`}
+                    data-video-poster={film.companionFilm.poster.src}
+                    data-video-orientation={film.companionFilm.vertical ? 'portrait' : 'landscape'}
+                  >
+                    <span class="film-companion-thumb">
+                      <Image
+                        src={film.companionFilm.poster}
+                        alt={film.companionFilm.posterAlt}
+                        widths={[160, 320]}
+                        sizes="72px"
+                        format="webp"
+                        quality={78}
+                        loading="lazy"
+                      />
+                      <video
+                        class="media-preview"
+                        muted
+                        loop
+                        playsinline
+                        preload="none"
+                        aria-hidden="true"
+                        data-preview-src={asset(film.companionFilm.video)}
+                      ></video>
+                      <span class="film-companion-play" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="currentColor">
+                          <path d={playIcon} />
+                        </svg>
+                      </span>
+                    </span>
+                    <span class="film-companion-copy">
+                      <span class="film-companion-k mono">
+                        {film.companionFilm.label} / {film.companionFilm.runtime}
+                      </span>
+                      <span class="film-companion-t">Watch influencer unboxing</span>
+                    </span>
+                    <span class="film-companion-arr mono" aria-hidden="true">↗</span>
+                  </button>
+                )}
+              </div>
+            </article>
+          </div>
+        ),
+      )
+    }
+  </section>
+
+  <!-- ========================================================= Contact sheet -->
+  <section class="sheet" id="sheet" aria-labelledby="sheet-title">
+    <div class="wrap">
+      <header class="sheet-head">
+        <p class="sheet-kicker mono" data-reveal>{SHEET.kicker}</p>
+        <h2 class="sheet-title" id="sheet-title" data-reveal>
+          <span class="display">{SHEET.title}</span>{' '}
+          <em class="serif">{SHEET.titleEm}</em>
+        </h2>
+        <p class="sheet-note mono" data-reveal>
+          {SHEET.noteLead}{' '}
+          <span class="for-fine">{SHEET.noteMid}</span>
+          <span class="for-coarse">{SHEET.noteMidCoarse}</span>
+          {' '}{SHEET.noteTail}
+        </p>
+      </header>
+    </div>
+
+    <div class="sheet-stage" data-sheet-stage>
+      <div class="sheet-track" data-sheet-track>
+        {
+          [0, 1].map((dup) => (
+            <div class="sheet-seq" aria-hidden={dup === 1 ? 'true' : undefined}>
+              {sheetItems.map((c) => (
+                <button
+                  class={`sheet-card${c.item.landscape ? ' is-wide' : ''}`}
+                  type="button"
+                  tabindex={dup === 1 ? -1 : undefined}
+                  data-sheet-open
+                  data-lb-idx={String(c.idx)}
+                  data-lb-src={c.lbSrc}
+                  data-lb-pair-src={c.lbPairSrc || undefined}
+                  data-lb-title={c.item.title}
+                  data-lb-alt={c.item.alt}
+                  data-lb-cat={catLabel(c.item.category)}
+                  data-lb-n={String(c.item.n)}
+                  data-lb-w={String(c.item.image.width)}
+                  data-lb-h={String(c.item.image.height)}
+                  style={`--r:${c.r}deg;--oy:${c.oy}px;--ar:${c.item.width} / ${c.item.height}`}
+                >
+                  <span class="sr-only">Open image: </span>
+                  <span class="sheet-card-in">
+                    <span class={`sheet-fig${c.item.pairImage ? ' sheet-fig--pair' : ''}`}>
+                      {c.item.pairImage && (
+                        <Image
+                          src={c.item.pairImage}
+                          alt=""
+                          widths={[220, 360]}
+                          sizes="(min-width: 900px) 10vw, 32vw"
+                          format="webp"
+                          quality={68}
+                          loading="lazy"
+                          decoding="async"
+                        />
+                      )}
+                      <Image
+                        src={c.item.image}
+                        alt=""
+                        widths={[240, 360, 480]}
+                        sizes="(min-width: 900px) 18vw, 62vw"
+                        format="webp"
+                        quality={68}
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    </span>
+                    <span class="sheet-cap">
+                      <span class="t">{c.item.title}</span>
+                      <span class="num">{catLabel(c.item.category)}</span>
+                      <span class="arr" aria-hidden="true">↗</span>
+                    </span>
+                  </span>
+                </button>
+              ))}
+            </div>
+          ))
+        }
+      </div>
+    </div>
+
+    <div class="wrap sheet-foot">
+      <p class="sheet-foot-note mono">{ARCHIVE.length} prints in the full archive / {CATEGORIES.length} categories</p>
+      <a class="arrow-link" href={href('archive/')}>
+        <span>Open the full archive</span>
+        <span class="chip" aria-hidden="true">
+          <svg viewBox="0 0 12 12" fill="none">
+            <path d={arrowRight} stroke="currentColor" stroke-width="1.6" />
+          </svg>
+        </span>
+      </a>
+    </div>
+  </section>
+
+  <!-- =========================================================== Motion Lab -->
+  <section class="lab dark" aria-labelledby="lab-title">
+    <div class="wrap">
+      <header class="sec-head" data-reveal>
+        <p class="sec-num mono">04 / Motion Lab</p>
+        <h2 class="sec-title display" id="lab-title">Motion Lab</h2>
+        <p class="lab-note mono">
+          Three tests. No client, no brief. Just seeing what the models can do with movement.
+        </p>
+      </header>
+
+      <div class="lab-grid">
+        {
+          EXPERIMENTS.map((exp, i) => (
+            <button
+              class={`lab-card lab-${'abc'[i]}`}
+              type="button"
+              data-video-src={asset(exp.video)}
+              data-video-title={exp.title}
+              data-video-meta={exp.meta}
+              data-video-poster={exp.poster.src}
+              data-video-orientation={exp.orientation}
+              data-reveal
+              data-reveal-delay={`${i * 0.08}`}
+            >
+              <span class="sr-only">Play test: </span>
+              <span class="lab-media">
+                <Image
+                  src={exp.poster}
+                  alt={exp.posterAlt}
+                  widths={
+                    exp.orientation === 'portrait'
+                      ? [320, 480, 720]
+                      : [420, 700, 960]
+                  }
+                  sizes={
+                    exp.orientation === 'portrait'
+                      ? '(min-width: 1024px) 24vw, (min-width: 761px) 38vw, 74vw'
+                      : i === 0
+                        ? '(min-width: 1024px) 38vw, (min-width: 761px) 55vw, 100vw'
+                        : '(min-width: 1024px) 32vw, 100vw'
+                  }
+                  format="webp"
+                  quality={78}
+                  loading="lazy"
+                />
+                <span class="lab-play" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="currentColor">
+                    <path d={playIcon} />
+                  </svg>
+                </span>
+              </span>
+              <span class="lab-info">
+                <span class="lab-meta mono">
+                  <span>{exp.n}</span>
+                  <span>{exp.meta}</span>
+                </span>
+                <span class="lab-title">{exp.title}</span>
+                <span class="lab-line">{exp.line}</span>
+              </span>
+            </button>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- ================================================================ About -->
+  <section class="about wrap" id="about" aria-labelledby="about-title">
+    <div class="about-grid">
+      <div class="about-left">
+        <p class="kicker mono muted" data-reveal>05 / About</p>
+        <h2 class="about-title display" id="about-title" data-lines>
+          {
+            ABOUT.title.map((line) => (
+              <span class="ln">
+                <span class="ln-in">{line}</span>
+              </span>
+            ))
+          }
+        </h2>
+        <p class="about-quote" data-reveal>“{ABOUT.quote}”</p>
+      </div>
+
+      <div class="about-right">
+        <p class="about-lead" data-reveal>{ABOUT.paragraphs[0]}</p>
+        {ABOUT.paragraphs.slice(1).map((p) => <p class="about-p" data-reveal>{p}</p>)}
+
+        <div class="kit-h mono" data-reveal>
+          <span>The kit</span>
+          <span>{String(ABOUT.kit.length).padStart(2, '0')} tools</span>
+        </div>
+        <ol class="kit">
+          {
+            ABOUT.kit.map((item, i) => (
+              <li class="kit-row" data-reveal data-reveal-delay={`${Math.min(i * 0.04, 0.2)}`}>
+                <span class="kit-num">{String(i + 1).padStart(2, '0')}</span>
+                <span class="kit-name">{item.name}</span>
+                <span class="kit-note">{item.note}</span>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================== Contact -->
+  <section class="contact dark" id="contact" aria-labelledby="contact-title">
+    <div class="wrap">
+      <p class="sec-num mono" data-reveal>06 / Contact</p>
+      <div class="contact-head">
+        <h2 class="contact-title display" id="contact-title" data-reveal>{CONTACT.title}</h2>
+        <p class="contact-sub" data-reveal data-reveal-delay="0.08">{CONTACT.sub}</p>
+      </div>
+      <a class="contact-email" href={`mailto:${PROFILE.email}`} data-reveal>
+        {PROFILE.email}<span class="email-arrow" aria-hidden="true">↗</span>
+      </a>
+      <p class="contact-note" data-reveal>{CONTACT.note}</p>
+    </div>
+  </section>
+
+  <VideoDialog slot="dialogs" />
+
+  <dialog
+    slot="dialogs"
+    class="lb"
+    data-sheet-lb
+    data-total={String(ARCHIVE.length)}
+    aria-labelledby="sheet-lb-title"
+  >
+    <div class="lb-in">
+      <div class="lb-top">
+        <span class="mono" data-lb-cat></span>
+        <button class="lb-close" type="button" data-lb-close aria-label="Close image">
+          <svg viewBox="0 0 14 14" fill="none" aria-hidden="true">
+            <path d="M2 2l10 10M12 2 2 12" stroke="currentColor" stroke-width="1.6" />
+          </svg>
+        </button>
+      </div>
+      <div class="lb-stage">
+        <div class="lb-frame" data-lb-frame>
+          <img data-lb-img-pair alt="" width="576" height="1024" hidden decoding="async" />
+          <img data-lb-img alt="" width="1024" height="576" decoding="async" />
+        </div>
+      </div>
+      <div class="lb-bot">
+        <div class="lb-cap">
+          <p class="lb-title" id="sheet-lb-title" data-lb-title></p>
+          <p class="lb-sub" data-lb-sub></p>
+        </div>
+        <div class="lb-ctrls">
+          <button class="lb-nav lb-nav--prev" type="button" data-lb-prev aria-label="Previous image">
+            <svg viewBox="0 0 14 14" fill="none" aria-hidden="true">
+              <path d="M9 2 4 7l5 5" stroke="currentColor" stroke-width="1.6" />
+            </svg>
+          </button>
+          <span class="lb-count" data-lb-pos aria-live="polite"></span>
+          <button class="lb-nav lb-nav--next" type="button" data-lb-next aria-label="Next image">
+            <svg viewBox="0 0 14 14" fill="none" aria-hidden="true">
+              <path d="M5 2l5 5-5 5" stroke="currentColor" stroke-width="1.6" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+</Base>

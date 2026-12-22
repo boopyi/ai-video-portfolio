@@ -562,6 +562,8 @@
   transform: translateY(0);
 }
 .media-btn img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -1589,14 +1591,19 @@
     max-width: 40ch;
   }
   .sheet-stage {
-    margin-top: 20px;
-    padding-block: 28px 36px;
+    margin-top: 16px;
+    padding-block: 22px 28px;
+  }
+  .sheet-seq {
+    gap: 14px;
+    padding-right: 14px;
   }
   .sheet-card {
-    width: min(56vw, 220px);
+    width: min(50vw, 192px);
+    transform: translateY(calc(var(--oy) * 0.4)) rotate(calc(var(--r) * 0.7));
   }
   .sheet-card.is-wide {
-    width: min(72vw, 285px);
+    width: min(66vw, 248px);
   }
   .sheet-foot {
     margin-top: 0;
@@ -1635,15 +1642,40 @@
     margin-bottom: 22px;
   }
   .film--tall {
-    margin-top: 64px;
+    margin-top: 0;
   }
   .film--tall .film-info {
     grid-column: 1 / -1;
   }
   .film--tall .film-media {
     grid-column: 1 / -1;
-    width: min(100%, 64vh);
-    justify-self: start;
+    width: min(100%, 300px);
+    min-width: 0;
+    justify-self: center;
+  }
+  .film-prints {
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .film-print--b {
+    margin-top: 0;
+  }
+  .film-print--a .film-print-card {
+    transform: rotate(-1.4deg);
+  }
+  .film-print--b .film-print-card {
+    transform: rotate(1.4deg);
+  }
+  .film-feature {
+    padding-block: 44px 56px;
+  }
+  .film-feature-bar,
+  .film-slate {
+    font-size: 10px;
+    gap: 4px 12px;
+  }
+  .film-ghost {
+    font-size: 3rem;
   }
   .film-title {
     font-size: clamp(2.1rem, 9.4vw, 3rem);
@@ -1708,17 +1740,42 @@
     font-size: 14px;
   }
   .hero {
-    padding-bottom: 14px;
+    padding-top: calc(var(--head-h) + 10px);
+    padding-bottom: 18px;
+  }
+  .hero-top {
+    row-gap: 14px;
+  }
+  .hero-kicker {
+    margin-bottom: 8px;
+    font-size: 10px;
+  }
+  .hero-title {
+    font-size: clamp(2.4rem, 11.4vw, 4.4rem);
+  }
+  .hero-blurb {
+    font-size: 15px;
+    margin-bottom: 14px;
+  }
+  .hero-actions {
+    margin-bottom: 10px;
+  }
+  .hero-stage {
+    margin-top: 14px;
   }
   .hero-ascii,
   .foot-ascii {
-    aspect-ratio: 2.15 / 1;
+    aspect-ratio: 2.35 / 1;
   }
-  /* Phones: the ripple hint sits under the stage so it never covers the hands. */
+  /* Phones: the hint sits neatly below the stage so it never covers the hands. */
+  .hero-ascii-meta {
+    left: var(--gutter);
+    top: 4px;
+  }
   .hero-ascii-hint {
     position: static;
     width: fit-content;
-    margin: 10px var(--gutter) 0 auto;
+    margin: 8px var(--gutter) 0 auto;
   }
   .foot-ascii-meta > span:first-child {
     top: 7px;

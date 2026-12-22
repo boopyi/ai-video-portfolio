@@ -53,9 +53,9 @@ export const SHEET = {
   title: 'The contact',
   titleEm: 'sheet.',
   noteLead: 'Every print in the archive, rolling past.',
-  noteMid: 'Hover to pause.',
-  noteMidCoarse: 'Tap any print to inspect it.',
-  noteTail: 'Click any print to open the image.',
+  noteMid: 'Hover to pause. Click any print to open the image.',
+  noteMidCoarse: 'Tap any print to open the image.',
+  noteTail: '',
 } as const;
 
 /* ------------------------------------------------------------------ */

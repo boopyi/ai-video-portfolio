@@ -183,11 +183,12 @@ const sheetItems = await Promise.all(
                     <Image
                       src={film.poster}
                       alt={film.posterAlt}
-                      widths={[360, 540, 800, 1072]}
-                      sizes="(min-width: 1024px) 30vw, (min-width: 761px) 50vw, 100vw"
+                      widths={[320, 480, 720]}
+                      sizes="(min-width: 1024px) 30vw, (min-width: 761px) 50vw, 300px"
                       format="webp"
-                      quality={80}
-                      loading="lazy"
+                      quality={74}
+                      loading="eager"
+                      decoding="async"
                     />
                     <video
                       class="media-preview"

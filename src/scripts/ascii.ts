@@ -514,6 +514,12 @@ export class AsciiCanvas {
     this.targetConverge = clamp01(progress);
   }
 
+  /** Switch convergence mode (e.g. 'offscreen' on desktop, 'gentle' on mobile). */
+  public setConvergeMode(mode: 'offscreen' | 'gentle' | false): void {
+    this.o.converge = mode;
+    this.lastDraw = -1;
+  }
+
   /* ---------------------------------------------------------- interaction */
 
   private pointOf(e: PointerEvent): { x: number; y: number } {

@@ -288,28 +288,58 @@ export function initHero(): void {
     return;
   }
 
-  // Pin the hero while scrolling so the hands glide in from offscreen until they touch,
-  // holding briefly at contact before releasing the page to scroll into the Manifesto.
+  // Desktop (>= 900px): pin the hero while the hands glide in from offscreen until they touch.
+  // Mobile (< 900px): keep both hands immediately visible at rest and converge smoothly on scroll
+  // without pinning the phone screen.
   if (heroAsciiInstances[0]) {
-    doc.classList.add('hero-pinned');
-    ScrollTrigger.create({
-      trigger: hero,
-      start: 'top top',
-      end: () => `+=${Math.round(window.innerHeight * 1.15)}`,
-      pin: true,
-      pinSpacing: true,
-      scrub: true,
-      anticipatePin: 1,
-      invalidateOnRefresh: true,
-      onToggle: (self) => {
-        doc.classList.toggle('hero-pinned', self.isActive || self.progress < 1);
-      },
-      onUpdate: (self) => {
-        // Reach full touch at 88% of pin travel so contact holds for a beat before release.
-        const touchProgress = Math.min(1, self.progress / 0.88);
-        heroAsciiInstances[0].setConverge(touchProgress);
-        doc.classList.toggle('hero-pinned', self.progress < 1);
-      },
+    const inst = heroAsciiInstances[0];
+    const mm = gsap.matchMedia();
+
+    mm.add('(min-width: 900px)', () => {
+      inst.setConvergeMode('offscreen');
+      inst.setConverge(0);
+      doc.classList.add('hero-pinned');
+      const st = ScrollTrigger.create({
+        trigger: hero,
+        start: 'top top',
+        end: () => `+=${Math.round(window.innerHeight * 1.15)}`,
+        pin: true,
+        pinSpacing: true,
+        scrub: true,
+        anticipatePin: 1,
+        invalidateOnRefresh: true,
+        onToggle: (self) => {
+          doc.classList.toggle('hero-pinned', self.isActive || self.progress < 1);
+        },
+        onUpdate: (self) => {
+          const touchProgress = Math.min(1, self.progress / 0.88);
+          inst.setConverge(touchProgress);
+          doc.classList.toggle('hero-pinned', self.progress < 1);
+        },
+      });
+      return () => {
+        st.kill();
+        doc.classList.remove('hero-pinned');
+      };
+    });
+
+    mm.add('(max-width: 899px)', () => {
+      doc.classList.remove('hero-pinned');
+      inst.setConvergeMode('gentle');
+      inst.setConverge(0);
+      const st = ScrollTrigger.create({
+        trigger: hero,
+        start: 'top top',
+        end: 'bottom 35%',
+        scrub: true,
+        invalidateOnRefresh: true,
+        onUpdate: (self) => {
+          inst.setConverge(self.progress);
+        },
+      });
+      return () => {
+        st.kill();
+      };
     });
   }
 

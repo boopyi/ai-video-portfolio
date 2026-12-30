@@ -1,0 +1,115 @@
+---
+import fallback from '../data/ascii-fallback.json';
+import { HERO_COPY, FILMS } from '../data/site';
+import { ARCHIVE } from '../data/archive';
+import { href } from '../lib/url';
+import hands from '../assets/hero/hands.webp';
+
+const arrowDown = 'M6 1.5v9M2.5 7 6 10.5 9.5 7';
+const arrowUpRight = 'M2.5 9.5 9.5 2.5M4 2.5h5.5V8';
+
+// The house artwork: a robot hand and a human hand reaching for each other.
+// Imported as a transparent WebP; the ASCII sampler reads its alpha, so the
+// paper shows through and every glyph lands on the drawing. The same file
+// closes the page in the footer band.
+const asciiSource = hands.src;
+---
+
+<div class="loader" id="loader" data-loader-ui aria-hidden="true">
+  <div class="loader-top mono">
+    <span>Boop</span>
+    <span>Portfolio / 2026</span>
+  </div>
+  <div class="loader-mid">
+    <p class="loader-word display">Character<br />Studies<span>.</span></p>
+  </div>
+  <div class="loader-bot">
+    <p class="loader-note mono">Turning a sentence<br />into a face.</p>
+    <div class="loader-num"><span data-loader-num>00</span></div>
+  </div>
+  <div class="loader-bar" data-loader-bar></div>
+</div>
+
+<section class="hero" data-hero aria-labelledby="hero-heading">
+  <div class="hero-top">
+    <div class="hero-copy">
+      <p class="hero-kicker mono" data-hero-in>{HERO_COPY.kicker}</p>
+
+      <h1 class="hero-title" id="hero-heading">
+        {
+          HERO_COPY.title.map((line, i) => (
+            <span class="ht-line">
+              <span class="ht-in" data-hero-line>
+                {i === HERO_COPY.title.length - 1 ? (
+                  <>
+                    <span class="ht-blue">text</span><span class="ht-dot">.</span>
+                  </>
+                ) : (
+                  line
+                )}
+              </span>
+            </span>
+          ))
+        }
+      </h1>
+    </div>
+
+    <div class="hero-side">
+      <p class="hero-blurb" data-hero-in>{HERO_COPY.blurb}</p>
+
+      <div class="hero-actions" data-hero-in>
+        <a class="btn" href="#work">
+          <span>See the films</span>
+          <span class="btn-ico" aria-hidden="true">
+            <svg viewBox="0 0 12 12" fill="none">
+              <path d={arrowDown} stroke="currentColor" stroke-width="1.6" />
+            </svg>
+          </span>
+        </a>
+        <a class="btn btn--ghost" href={href('archive/')}>
+          <span>Open the archive</span>
+          <span class="btn-ico" aria-hidden="true">
+            <svg viewBox="0 0 12 12" fill="none">
+              <path d={arrowUpRight} stroke="currentColor" stroke-width="1.6" />
+            </svg>
+          </span>
+        </a>
+      </div>
+
+      <p class="hero-figures mono" data-hero-in>
+        {String(FILMS.length).padStart(2, '0')} films / {ARCHIVE.length} stills / 01 eye
+      </p>
+    </div>
+  </div>
+
+  <div class="hero-stage" data-hero-in>
+    <div
+      class="hero-ascii"
+      data-ascii
+      data-variant="light"
+      data-mode="wave"
+      data-wave="true"
+      data-converge="offscreen"
+      data-fit="bleed"
+      data-density="6.2"
+      data-mobile-cols="58"
+      data-fps="60"
+      data-sources={asciiSource}
+    >
+      <canvas class="ascii-canvas" data-ascii-canvas aria-hidden="true"></canvas>
+      <pre class="ascii-static hero-ascii-static" aria-hidden="true">{fallback.hero}</pre>
+      <p class="hero-ascii-meta mono" aria-hidden="true">
+        <span>ASCII / Two hands</span>
+      </p>
+    </div>
+    <p class="hero-ascii-hint mono" aria-hidden="true">
+      <span class="for-fine">Scroll to bring the hands together</span>
+      <span class="for-coarse">Scroll to bring the hands together</span>
+    </p>
+  </div>
+</section>
+
+<script>
+  import { initHero } from '../motion/hero';
+  initHero();
+</script>

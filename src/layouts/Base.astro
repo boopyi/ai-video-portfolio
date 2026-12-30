@@ -1,0 +1,147 @@
+---
+import '../styles/base.css';
+import '../styles/home.css';
+import '../styles/pages.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { PROFILE, type NavKey } from '../data/site';
+import { BASE, href } from '../lib/url';
+import archivoUrl from '../assets/fonts/archivo-var.woff2?url';
+import archivoItalicUrl from '../assets/fonts/archivo-italic-var.woff2?url';
+import monoUrl from '../assets/fonts/jetbrains-mono-var.woff2?url';
+
+interface Props {
+  title?: string;
+  description?: string;
+  ogImage?: string;
+  ogType?: 'website' | 'article';
+  current?: NavKey;
+  loader?: boolean;
+  noindex?: boolean;
+  /** Footer ASCII band: drifting wave by default, or a still frame on the 404. */
+  footerAscii?: 'wave' | 'static';
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+}
+
+const {
+  title = PROFILE.title,
+  description = PROFILE.description,
+  ogImage = 'og.jpg',
+  ogType = 'website',
+  current = null,
+  loader = false,
+  noindex = false,
+  footerAscii = 'wave',
+  jsonLd,
+} = Astro.props;
+
+const site = Astro.site ?? new URL('https://boopyi.github.io');
+const siteBase = new URL(BASE, site).href;
+const ogUrl = new URL(ogImage, siteBase).href;
+const canonical = new URL(Astro.url.pathname, site).href;
+
+const personLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: PROFILE.name,
+  jobTitle: 'AI cinematographer and prompt engineer',
+  description: PROFILE.description,
+  url: siteBase,
+  email: `mailto:${PROFILE.email}`,
+  sameAs: [PROFILE.github],
+  knowsAbout: [
+    'Prompt engineering',
+    'Generative AI',
+    'ComfyUI',
+    'Midjourney',
+    'Wan Video',
+    'Qwen Image',
+    'Nano Banana',
+  ],
+};
+const ld = jsonLd ?? personLd;
+---
+
+<!doctype html>
+<html
+  lang="en"
+  data-loader={loader ? 'on' : undefined}
+  class="no-js"
+>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <script is:inline>
+      (function () {
+        var d = document.documentElement;
+        d.classList.remove('no-js');
+        d.classList.add('js');
+        var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (!reduce) d.classList.add('motion');
+        if (d.getAttribute('data-loader') === 'on') {
+          var seen = false;
+          try { seen = sessionStorage.getItem('io-seen') === '1'; } catch (e) {}
+          // The counter is for a first landing. Arriving from another page of
+          // the site goes straight to the work, like any internal navigation.
+          var ref = document.referrer || '';
+          if (!seen && ref.indexOf(location.origin + '/') === 0) {
+            var from = ref.split('#')[0].split('?')[0];
+            var here = (location.origin + location.pathname).replace(/index\.html$/, '');
+            if (from !== here) seen = true;
+          }
+          if (!reduce && !seen) {
+            d.classList.add('loading');
+            setTimeout(function () { d.classList.remove('loading'); }, 1800);
+          }
+        }
+      })();
+    </script>
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content={PROFILE.name} />
+    <meta name="theme-color" content="#f2f1ec" />
+    {noindex && <meta name="robots" content="noindex, follow" />}
+    <link rel="canonical" href={canonical} />
+
+    <link rel="icon" href={href('favicon.svg')} type="image/svg+xml" />
+    <link rel="icon" href={href('favicon-32.png')} sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href={href('apple-touch-icon.png')} />
+
+    <link rel="sitemap" type="application/xml" href={href('sitemap-index.xml')} />
+    <link rel="preload" href={archivoUrl} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={archivoItalicUrl} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={monoUrl} as="font" type="font/woff2" crossorigin />
+
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={PROFILE.name} />
+    <meta property="og:locale" content="en" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Boop, Character Studies: blue and red ASCII hands on warm paper beside a bold headline that reads Every frame starts as text." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogUrl} />
+
+    <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+    <slot name="head" />
+  </head>
+  <body id="top">
+    <a class="skip" href="#main">Skip to content</a>
+    <Header current={current} />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer asciiMode={footerAscii} />
+    <slot name="dialogs" />
+
+    <script>
+      import { initBase } from '../scripts/core';
+      initBase();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://boopyi.github.io/ai-video-portfolio/sitemap-index.xml

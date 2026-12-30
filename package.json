@@ -6,7 +6,6 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
-    "deploy": "astro build && node scripts/deploy-gh-pages.mjs",
     "preview": "astro preview --host 127.0.0.1 --port 4400",
     "check": "astro check"
   },

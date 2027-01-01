@@ -1,9 +1,7 @@
 ---
 import Star from './Star.astro';
-import fallback from '../data/ascii-fallback.json';
 import { NAV, PROFILE } from '../data/site';
 import { href } from '../lib/url';
-import hands from '../assets/hero/hands.webp';
 
 const links = NAV.map((item) => ({
   ...item,
@@ -12,44 +10,15 @@ const links = NAV.map((item) => ({
 const year = 2026;
 
 interface Props {
-  /** "static" paints one still frame and never ticks (used on the 404). */
+  /** Kept for compatibility with Base.astro. */
   asciiMode?: 'wave' | 'static';
 }
-const { asciiMode = 'wave' } = Astro.props;
-const quiet = asciiMode === 'static';
-
-// The footer band is the same house drawing as the hero (a robot hand and a
-// human hand reaching), glowing out of the ink in the dark variant.
-const footerAscii = hands.src;
 ---
 
 <footer class="foot">
   <div class="foot-top wrap mono">
     <p>{PROFILE.name}, {PROFILE.role}</p>
     <p>{PROFILE.footerLine}</p>
-  </div>
-
-  <div
-    class="foot-ascii"
-    data-ascii
-    data-variant="dark"
-    data-mode={quiet ? 'static' : 'wave'}
-    data-wave={quiet ? undefined : 'true'}
-    data-converge={quiet ? undefined : 'true'}
-    data-density="8.4"
-    data-mobile-cols="58"
-    data-fps="60"
-    data-sources={footerAscii}
-  >
-    <canvas class="ascii-canvas" data-ascii-canvas aria-hidden="true"></canvas>
-    <pre class="ascii-static foot-ascii-static" aria-hidden="true">{fallback.footer}</pre>
-    <div class="foot-ascii-meta mono" aria-hidden="true">
-      <span>ASCII / Two hands</span>
-      <span class="foot-ascii-hint">
-        <span class="for-fine">{quiet ? 'Still frame' : 'Move the cursor through the glyphs'}</span>
-        <span class="for-coarse">{quiet ? 'Still frame' : 'Drag a finger to ripple'}</span>
-      </span>
-    </div>
   </div>
 
   <div class="foot-mark" aria-hidden="true">
@@ -98,21 +67,3 @@ const footerAscii = hands.src;
     </div>
   </div>
 </footer>
-
-<script>
-  import { initAsciiAll } from '../scripts/ascii';
-  import { ScrollTrigger, hasMotion } from '../scripts/core';
-
-  const foot = document.querySelector<HTMLElement>('.foot');
-  const instances = initAsciiAll(foot ?? document);
-  const footAscii = foot?.querySelector<HTMLElement>('[data-ascii][data-converge="true"]');
-  if (footAscii && instances[0] && hasMotion()) {
-    ScrollTrigger.create({
-      trigger: footAscii,
-      start: 'top 95%',
-      end: 'bottom bottom',
-      scrub: true,
-      onUpdate: (self) => instances[0].setConverge(self.progress),
-    });
-  }
-</script>

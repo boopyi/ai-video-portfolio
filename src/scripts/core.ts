@@ -61,11 +61,27 @@ function wireAnchors(): void {
 /* ---------------------------------------------------------------- Sound -- */
 
 let audio: AudioContext | null = null;
-let soundOn = false;
+let soundOn = true;
 try {
-  soundOn = sessionStorage.getItem('io-sound') === 'on';
+  const saved = sessionStorage.getItem('io-sound');
+  soundOn = saved !== 'off';
 } catch {
-  /* private mode: sound just starts off */
+  /* private mode: sound starts on */
+}
+
+export function getAudioContext(): AudioContext | null {
+  if (!soundOn) return null;
+  try {
+    const Ctor =
+      window.AudioContext ??
+      (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!Ctor) return null;
+    audio ??= new Ctor();
+    if (audio.state === 'suspended') void audio.resume();
+    return audio;
+  } catch {
+    return null;
+  }
 }
 
 function syncSoundUI(): void {
@@ -90,15 +106,11 @@ export function setSound(on: boolean): void {
   syncSoundUI();
 }
 
-/** A short terminal key click for switching ASCII characters. Sound is opt-in. */
+/** A short terminal key click for switching ASCII characters. */
 export function keyclick(vol = 1): void {
-  if (!soundOn) return;
+  const ctx = getAudioContext();
+  if (!ctx) return;
   try {
-    const Ctor = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-    if (!Ctor) return;
-    audio ??= new Ctor();
-    if (audio.state === 'suspended') void audio.resume();
-    const ctx = audio;
     const t = ctx.currentTime + 0.01;
 
     const out = ctx.createGain();
@@ -142,6 +154,20 @@ export function initBase(): void {
   initScroll();
   syncSoundUI();
   wireAnchors();
+
+  // Unlock Web Audio automatically on the first user gesture when sound is on
+  const unlockAudio = (): void => {
+    if (!soundOn) return;
+    const ctx = getAudioContext();
+    if (ctx && ctx.state === 'running') {
+      window.removeEventListener('pointerdown', unlockAudio);
+      window.removeEventListener('keydown', unlockAudio);
+      window.removeEventListener('touchstart', unlockAudio);
+    }
+  };
+  window.addEventListener('pointerdown', unlockAudio, { passive: true });
+  window.addEventListener('keydown', unlockAudio, { passive: true });
+  window.addEventListener('touchstart', unlockAudio, { passive: true });
 
   const head = document.querySelector<HTMLElement>('[data-head]');
   const menuBtn = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');

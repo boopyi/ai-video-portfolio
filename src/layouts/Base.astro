@@ -138,10 +138,13 @@ const ld = jsonLd ?? personLd;
     </main>
     <Footer asciiMode={footerAscii} />
     <slot name="dialogs" />
+    <canvas id="ascii-fire-canvas" aria-hidden="true"></canvas>
 
     <script>
       import { initBase } from '../scripts/core';
+      import { initAsciiFireEasterEgg } from '../scripts/ascii-fire';
       initBase();
+      initAsciiFireEasterEgg();
     </script>
   </body>
 </html>

@@ -1260,7 +1260,7 @@
   font-family: var(--f-sans);
   font-weight: 800;
   letter-spacing: -0.048em;
-  font-size: clamp(1.5rem, 8.5vw, 9.4rem);
+  font-size: clamp(1.15rem, 4.7vw, 5.2rem);
   line-height: 0.95;
   color: var(--paper);
   white-space: nowrap;
@@ -1733,8 +1733,8 @@
     font-size: 8.2vw;
   }
   .contact-email {
-    font-size: 8.05vw;
-    letter-spacing: -0.05em;
+    font-size: 4.95vw;
+    letter-spacing: -0.045em;
   }
   .contact-note {
     font-size: 14px;
